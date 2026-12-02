@@ -5,6 +5,18 @@ import path from 'node:path'
 
 import type {ImportResult} from '../types.ts'
 
+// Packages such as is-wsl and is-inside-container probe these paths during
+// import. Grant only the marker paths, not their parent directories. Even a
+// missing marker needs permission: existsSync() otherwise throws before stat.
+const PLATFORM_DETECTION_PATHS = [
+  '/proc/version',
+  '/proc/sys/fs/binfmt_misc/WSLInterop',
+  '/run/WSL',
+  '/run/.containerenv',
+  '/.dockerenv',
+  '/proc/self/cgroup',
+]
+
 /**
  * Walk up from `startDir` collecting directories the child process needs to read.
  *
@@ -165,6 +177,7 @@ function runSingleImport(
     : [
         ...findReadablePaths(absCwd).map((p) => `--allow-fs-read=${p}`),
         `--allow-fs-read=${tmpdir()}${path.sep}`,
+        ...PLATFORM_DETECTION_PATHS.map((p) => `--allow-fs-read=${p}`),
       ]
 
   try {
