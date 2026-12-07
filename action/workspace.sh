@@ -102,6 +102,12 @@ lockfile_name() {
   esac
 }
 
+# Builds and install hooks can rewrite tracked files such as package.json.
+# Measure the committed revision while keeping node_modules and reports.
+checkout_ref() {
+  git checkout --force "$1"
+}
+
 # Install dependencies for whatever ref is currently checked out.
 # Checkout only changes tracked files, so node_modules is left over from
 # whichever ref was installed last. Call this after a checkout whenever
