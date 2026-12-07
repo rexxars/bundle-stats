@@ -1,5 +1,11 @@
 <!-- markdownlint-disable --><!-- textlint-disable -->
 
+## 2.0.3
+
+### Patch Changes
+
+- a601ab6: Discard tracked file changes when the action switches revisions, so builds that rewrite package.json do not block the comparison.
+
 ## 2.0.2
 
 ### Patch Changes
