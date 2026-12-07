@@ -133,7 +133,7 @@ if [[ -n "$LOCKFILE_NAME" ]]; then
   fi
 fi
 
-git checkout "$BASE_REF" 2>>"$ERROR_FILE"
+checkout_ref "$BASE_REF" 2>>"$ERROR_FILE"
 if [[ "$DEPS_CHANGED" -eq 1 ]]; then install_deps 2>>"$ERROR_FILE"; fi
 run_builds "$PACKAGE_PATHS" 2>>"$ERROR_FILE"
 "${BUNDLE_STATS[@]}" measure \
@@ -142,7 +142,7 @@ run_builds "$PACKAGE_PATHS" 2>>"$ERROR_FILE"
   --outdir "${WORK_DIR}/baseline-treemaps" \
   --output "${WORK_DIR}/baseline.json" 2>>"$ERROR_FILE"
 
-git checkout "$HEAD_REF" 2>>"$ERROR_FILE"
+checkout_ref "$HEAD_REF" 2>>"$ERROR_FILE"
 if [[ "$DEPS_CHANGED" -eq 1 ]]; then install_deps 2>>"$ERROR_FILE"; fi
 run_builds "$PACKAGE_PATHS" 2>>"$ERROR_FILE"
 "${BUNDLE_STATS[@]}" measure \
