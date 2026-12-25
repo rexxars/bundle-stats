@@ -67,6 +67,7 @@ export async function measure(
 ): Promise<Report> {
   const progress = onProgress ?? (() => {})
   const outputRoot = resolve(options.outdir ?? config.outdir)
+  const treemaps = options.treemaps ?? config.treemaps ?? true
   const packages: PackageMeasurement[] = config.packages.map((packageConfig) => {
     const discovered = discoverScenarios(packageConfig, config.conditions)
     progress(`Found ${discovered.scenarios.length} scenarios in ${discovered.metadata.name}`)
@@ -89,7 +90,9 @@ export async function measure(
   })
 
   const bundleTasks = packages.flatMap((packageMeasurement) => {
-    const packageOutdir = resolve(outputRoot, packageSlug(packageMeasurement.report.name))
+    const packageOutdir = treemaps
+      ? resolve(outputRoot, packageSlug(packageMeasurement.report.name))
+      : null
     return packageMeasurement.report.scenarios
       .filter((result) => !hasErrors(result))
       .map((result) => ({packageMeasurement, result, outdir: packageOutdir}))

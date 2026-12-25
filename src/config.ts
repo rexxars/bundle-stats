@@ -93,22 +93,17 @@ export function resolveConfig(
     'concurrency',
   )
   const outdir = resolve(root, config.outdir ?? '.bundle-stats')
+  const treemaps = config.treemaps ?? true
 
-  const fingerprint = createHash('sha256')
-    .update(JSON.stringify({packages, concurrency, platform, conditions, outdir, significance}))
-    .digest('hex')
+  const settings = {packages, concurrency, platform, conditions, outdir, treemaps, significance}
+  const fingerprint = createHash('sha256').update(JSON.stringify(settings)).digest('hex')
 
   return {
     schemaVersion: 2,
     workspaceRoot: root,
     configPath,
     fingerprint,
-    packages,
-    concurrency,
-    platform,
-    conditions,
-    outdir,
-    significance,
+    ...settings,
   }
 }
 
@@ -226,6 +221,7 @@ function isBundleStatsConfig(value: unknown): value is BundleStatsConfig {
   if (value.platform !== undefined && !isBundlePlatform(value.platform)) return false
   if (value.conditions !== undefined && !isStringArray(value.conditions)) return false
   if (value.outdir !== undefined && typeof value.outdir !== 'string') return false
+  if (value.treemaps !== undefined && typeof value.treemaps !== 'boolean') return false
   if (value.significance !== undefined && !isRecord(value.significance)) return false
   return true
 }
@@ -253,6 +249,7 @@ function isResolvedBundleStatsConfig(value: unknown): value is ResolvedBundleSta
   if (typeof value.concurrency !== 'number') return false
   if (!isBundlePlatform(value.platform)) return false
   if (!isStringArray(value.conditions) || typeof value.outdir !== 'string') return false
+  if (value.treemaps !== undefined && typeof value.treemaps !== 'boolean') return false
   return isResolvedSignificance(value.significance)
 }
 

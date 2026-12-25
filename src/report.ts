@@ -71,6 +71,7 @@ function isBundleResult(value: unknown): boolean {
   if (!isRecord(value)) return false
   return (
     typeof value.rawBytes === 'number' &&
+    (value.minifiedBytes === undefined || typeof value.minifiedBytes === 'number') &&
     typeof value.gzipBytes === 'number' &&
     (value.treemapPath === null || typeof value.treemapPath === 'string')
   )
