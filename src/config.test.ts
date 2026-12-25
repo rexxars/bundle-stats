@@ -8,6 +8,7 @@ test('resolveConfig applies v2 defaults', () => {
 
   assert.equal(config.schemaVersion, 2)
   assert.equal(config.platform, 'browser')
+  assert.equal(config.treemaps, true)
   assert.deepEqual(config.conditions, ['browser', 'import', 'default'])
   assert.equal(config.concurrency >= 1, true)
   assert.equal(config.packages[0].root, '/workspace/packages/example')

@@ -46,7 +46,7 @@ runs:
         echo "exit-code=${exit_code}" >> "$GITHUB_OUTPUT"
 
     - name: Upload treemap artifacts
-      if: '!cancelled()'
+      if: ${{ !cancelled() && steps.stats.outputs.treemaps == 'true' }}
       uses: actions/upload-artifact@v4
       with:
         name: bundle-treemaps

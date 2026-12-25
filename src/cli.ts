@@ -19,6 +19,7 @@ export async function main(): Promise<void> {
       'resolved-config': {type: 'string'},
       output: {type: 'string', short: 'o'},
       outdir: {type: 'string'},
+      'no-treemaps': {type: 'boolean'},
       'ref-label': {type: 'string'},
       baseline: {type: 'string'},
       current: {type: 'string'},
@@ -53,6 +54,7 @@ export async function main(): Promise<void> {
       config,
       {
         outdir: values.outdir ? resolve(values.outdir) : undefined,
+        treemaps: values['no-treemaps'] ? false : undefined,
         refLabel: values['ref-label'],
       },
       progress,
@@ -111,6 +113,7 @@ Common options:
 Measure options:
   --resolved-config <path>  Read config produced by resolve-config
   --outdir <path>           Override the treemap output directory
+  --no-treemaps             Skip HTML treemaps and their output directory
   --ref-label <label>       Store a source ref label in the report
 
 Compare options:

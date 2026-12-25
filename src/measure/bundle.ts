@@ -6,22 +6,35 @@ import {gzipSync} from 'node:zlib'
 
 import {rolldown} from 'rolldown'
 import {minifySync} from 'rolldown/utils'
-import {visualizer} from 'rollup-plugin-visualizer'
 
 import type {BundlePlatform, BundleResult, Scenario} from '../types.ts'
 
 interface BundleOptions {
   scenario: Scenario
   externals: string[]
-  outdir: string
+  outdir: string | null
   platform: BundlePlatform
   conditions: string[]
 }
 
 export async function measureBundle(options: BundleOptions): Promise<BundleResult> {
   const {scenario, externals, outdir, platform, conditions} = options
-  mkdirSync(outdir, {recursive: true})
-  const treemapPath = resolve(outdir, `${scenarioFilename(scenario)}.html`)
+  let treemapPath: string | null = null
+  const plugins = []
+  if (outdir !== null) {
+    const {visualizer} = await import('rollup-plugin-visualizer')
+    mkdirSync(outdir, {recursive: true})
+    treemapPath = resolve(outdir, `${scenarioFilename(scenario)}.html`)
+    plugins.push(
+      visualizer({
+        filename: treemapPath,
+        template: 'treemap',
+        gzipSize: true,
+        title: `Bundle Treemap: ${scenario.name}`,
+      }),
+    )
+  }
+
   const external = [
     /\.node$/,
     ...externals.map((dependency) => new RegExp(`^${escapeRegExp(dependency)}(?:/|$)`)),
@@ -35,14 +48,7 @@ export async function measureBundle(options: BundleOptions): Promise<BundleResul
       conditionNames: conditions,
       mainFields: platform === 'browser' ? ['browser', 'module', 'main'] : ['module', 'main'],
     },
-    plugins: [
-      visualizer({
-        filename: treemapPath,
-        template: 'treemap',
-        gzipSize: true,
-        title: `Bundle Treemap: ${scenario.name}`,
-      }),
-    ],
+    plugins,
     logLevel: 'silent',
   })
 
@@ -64,6 +70,7 @@ export async function measureBundle(options: BundleOptions): Promise<BundleResul
 
     return {
       rawBytes: Buffer.byteLength(code, 'utf8'),
+      minifiedBytes: Buffer.byteLength(minified.code, 'utf8'),
       gzipBytes: gzipSync(minified.code).length,
       treemapPath,
     }

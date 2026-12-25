@@ -100,6 +100,10 @@ fi
 
 CONFIG_ARGS=(--config "${INPUT_CONFIG:-bundle-stats.config.ts}")
 "${BUNDLE_STATS[@]}" resolve-config "${CONFIG_ARGS[@]}" --output "${WORK_DIR}/config.json" 2>>"$ERROR_FILE"
+TREEMAPS="$(node -p 'require(process.argv[1]).treemaps' "${WORK_DIR}/config.json")"
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+  echo "treemaps=$TREEMAPS" >> "$GITHUB_OUTPUT"
+fi
 
 PACKAGE_PATHS="$(node --input-type=module -e "
   import {readFileSync} from 'node:fs';
@@ -139,7 +143,7 @@ run_builds "$PACKAGE_PATHS" 2>>"$ERROR_FILE"
 "${BUNDLE_STATS[@]}" measure \
   --resolved-config "${WORK_DIR}/config.json" \
   --ref-label "baseline (${BASE_REF:0:8})" \
-  --outdir "${WORK_DIR}/baseline-treemaps" \
+  --no-treemaps \
   --output "${WORK_DIR}/baseline.json" 2>>"$ERROR_FILE"
 
 checkout_ref "$HEAD_REF" 2>>"$ERROR_FILE"
@@ -163,7 +167,7 @@ trap cleanup EXIT
 trap - ERR
 COMMENT_ID="$(upsert_comment "$FINAL_BODY")" || true
 
-if [[ -n "$COMMENT_ID" ]]; then
+if [[ "$TREEMAPS" == true && -n "$COMMENT_ID" ]]; then
   RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
   embed_err="$(mktemp)"
   if enriched="$(printf '%s' "$FINAL_BODY" | node "${RUNTIME_ROOT}/action/embed-treemaps.ts" \

@@ -50,9 +50,11 @@ Package roots are relative to the config file. Consumer entry paths are relative
 
 Exports and bins are enabled by default. Import-time measurement is enabled for exports and disabled for bins. Named consumer entries only measure bundle size.
 
+By default, each scenario writes an HTML treemap of unminified module sizes. Set `treemaps: false` at the top level of the config to skip generating these files. This leaves the output directory untouched and sets `treemapPath` to `null`.
+
 ### Consumer entries
 
-A consumer entry describes one use of the package. Rolldown starts at that file, applies tree shaking, bundles non-peer dependencies, and records the final raw and gzip sizes.
+A consumer entry describes one use of the package. Rolldown starts at that file, applies tree shaking, bundles non-peer dependencies, and records the raw, minified, and gzip sizes.
 
 For example, `packages/client/bundle-tests/query-only.ts` can contain:
 
@@ -71,6 +73,8 @@ Measure the configured scenarios:
 ```bash
 bundle-stats measure --output current.json
 ```
+
+Use `bundle-stats measure --no-treemaps` to disable treemaps for a single run.
 
 Measure another ref, then compare the two stored reports:
 
@@ -102,7 +106,7 @@ Run `bundle-stats --help` for all command options.
 - Export scenarios bundle each concrete ESM subpath in `package.json#exports`.
 - Consumer scenarios bundle a named JavaScript or TypeScript input file.
 - Bin scenarios bundle each ESM entry in `package.json#bin`.
-- Bundle measurements include raw bytes, gzip bytes, and an HTML treemap. Raw bytes measure the unminified bundle. Gzip bytes measure the bundle after minification with Rolldown and removal of all comments, including license comments. The treemap shows unminified module sizes.
+- Each bundle reports its original size (`rawBytes`), minified size (`minifiedBytes`), and gzipped size (`gzipBytes`). Rolldown removes all comments, including license comments, during minification. Both `minifiedBytes` and `gzipBytes` use that same minified code. Older v2 reports without `minifiedBytes` can still be used as baselines.
 - Import measurements use isolated Node.js processes and report the trimmed median.
 - Peer dependencies and native `.node` addons stay external.
 
@@ -165,7 +169,7 @@ The action performs these operations:
 2. Build and measure the base ref once.
 3. Build and measure the head ref once.
 4. Compare the two JSON reports.
-5. Update one PR comment and upload current treemaps.
+5. Update one PR comment and upload current treemaps when enabled.
 
 Available action inputs:
 
@@ -191,6 +195,8 @@ const markdown = formatMarkdown(comparison)
 ```
 
 `@rexxars/bundle-stats/config` exports `defineConfig` and its config types without loading the measurement implementation.
+
+Use `measure(config, {treemaps: false})` to override the treemap setting for one measurement.
 
 ## Moving from v1
 

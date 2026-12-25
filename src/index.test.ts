@@ -46,18 +46,26 @@ test('measures exports and consumer entries with Rolldown', async () => {
       null,
     )
     const report = await measure(config)
+    const outdir = join(root, 'disabled')
+    const withoutTreemaps = await measure(config, {treemaps: false, outdir})
+    assert.equal(existsSync(outdir), false)
 
     assert.equal(report.engine.name, 'rolldown')
     assert.deepEqual(
       report.packages[0].scenarios.map((scenario) => scenario.scenario.id),
       ['export:.', 'consumer:small'],
     )
-    for (const scenario of report.packages[0].scenarios) {
+    for (const [index, scenario] of report.packages[0].scenarios.entries()) {
       assert.ok(scenario.bundle)
       assert.ok(scenario.bundle.rawBytes > 0)
+      assert.ok(scenario.bundle.minifiedBytes)
       assert.ok(scenario.bundle.treemapPath)
       assert.equal(existsSync(scenario.bundle.treemapPath), true)
       assert.deepEqual(scenario.diagnostics, [])
+      assert.deepEqual(withoutTreemaps.packages[0].scenarios[index].bundle, {
+        ...scenario.bundle,
+        treemapPath: null,
+      })
     }
   } finally {
     rmSync(root, {recursive: true})

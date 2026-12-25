@@ -48,6 +48,8 @@ export interface BundleStatsConfig {
   platform?: BundlePlatform
   conditions?: string[]
   outdir?: string
+  /** Generate HTML treemaps for each scenario. Enabled by default. */
+  treemaps?: boolean
   significance?: SignificanceConfig
 }
 
@@ -99,6 +101,7 @@ export interface ResolvedBundleStatsConfig {
   platform: BundlePlatform
   conditions: string[]
   outdir: string
+  treemaps?: boolean
   significance: ResolvedSignificanceConfig
 }
 
@@ -115,6 +118,8 @@ export interface Scenario {
 
 export interface BundleResult {
   rawBytes: number
+  /** UTF-8 size before gzip. Absent in older v2 reports. */
+  minifiedBytes?: number
   gzipBytes: number
   treemapPath: string | null
 }
@@ -212,6 +217,8 @@ export interface ComparisonReport {
 
 export interface MeasureOptions {
   outdir?: string
+  /** Override the configured treemap setting for this measurement. */
+  treemaps?: boolean
   refLabel?: string
 }
 
