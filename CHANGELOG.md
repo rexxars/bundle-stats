@@ -1,5 +1,11 @@
 <!-- markdownlint-disable --><!-- textlint-disable -->
 
+## 2.1.0
+
+### Minor Changes
+
+- bdcf607: Report `minifiedBytes` alongside `rawBytes` and `gzipBytes`. Set `treemaps: false` in the config or `measure()` options, or use `bundle-stats measure --no-treemaps`, to skip generating HTML treemaps.
+
 ## 2.0.3
 
 ### Patch Changes
