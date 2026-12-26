@@ -1,5 +1,11 @@
 <!-- markdownlint-disable --><!-- textlint-disable -->
 
+## 2.1.1
+
+### Patch Changes
+
+- 38dabf0: Recognize ESM syntax in `.js` and `.jsx` entries when the package omits `type` in `package.json`. This lets bundle-stats measure ESM exports from packages that also ship CommonJS.
+
 ## 2.1.0
 
 ### Minor Changes
