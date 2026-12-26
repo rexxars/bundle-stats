@@ -34,9 +34,25 @@ test('discovers ESM exports, consumer entries, and bins', () => {
   }
 })
 
-test('rejects CommonJS package exports', () => {
-  const root = createPackage({type: 'commonjs', exportTarget: './dist/index.cjs'})
+test('discovers an ESM .js export when the package omits type', () => {
+  const root = createPackage({exportTarget: './dist/index.esm.js'})
   try {
+    const config = resolveConfig({packages: ['.']}, root, null)
+    const discovered = discoverScenarios(config.packages[0], config.conditions)
+    assert.deepEqual(discovered.scenarios[0].diagnostics, [])
+    assert.equal(discovered.scenarios[0].scenario.input, join(root, 'dist/index.esm.js'))
+  } finally {
+    rmSync(root, {recursive: true})
+  }
+})
+
+test('rejects CommonJS with a dynamic import even in an .esm.js file', () => {
+  const root = createPackage({exportTarget: './dist/index.esm.js'})
+  try {
+    writeFileSync(
+      join(root, 'dist/index.esm.js'),
+      "// export default\nmodule.exports = () => import('./other.js')\n",
+    )
     const config = resolveConfig({packages: ['.']}, root, null)
     const discovered = discoverScenarios(config.packages[0], config.conditions)
     assert.match(discovered.scenarios[0].diagnostics[0].message, /only supports ESM/)
@@ -45,7 +61,20 @@ test('rejects CommonJS package exports', () => {
   }
 })
 
-function createPackage(options: {type: string; exportTarget?: string}): string {
+for (const exportTarget of ['./dist/index.cjs', './dist/index.js']) {
+  test(`respects explicit CommonJS for ${exportTarget} even with ESM syntax`, () => {
+    const root = createPackage({type: 'commonjs', exportTarget})
+    try {
+      const config = resolveConfig({packages: ['.']}, root, null)
+      const discovered = discoverScenarios(config.packages[0], config.conditions)
+      assert.match(discovered.scenarios[0].diagnostics[0].message, /only supports ESM/)
+    } finally {
+      rmSync(root, {recursive: true})
+    }
+  })
+}
+
+function createPackage(options: {type?: string; exportTarget?: string}): string {
   const root = mkdtempSync(join(tmpdir(), 'bundle-stats-scenarios-'))
   mkdirSync(join(root, 'dist'))
   mkdirSync(join(root, 'checks'))
