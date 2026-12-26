@@ -110,7 +110,7 @@ Run `bundle-stats --help` for all command options.
 - Import measurements use isolated Node.js processes and report the trimmed median.
 - Peer dependencies and native `.node` addons stay external.
 
-The tool, config files, package entry points, and consumer entries are ESM-only. CommonJS package entry points are reported as errors. Rolldown can still process CommonJS code found inside the dependency graph of an ESM entry.
+The tool, config files, package entry points, and consumer entries are ESM-only. When a package omits `type` in `package.json`, bundle-stats checks `.js` and `.jsx` entries for ESM syntax without executing them. A dynamic `import()` alone does not qualify. CommonJS package entry points are reported as errors. Rolldown can still process CommonJS code found inside the dependency graph of an ESM entry.
 
 The report schema includes its engine version, environment, config fingerprint, scenario kind, diagnostics, and consumer input hashes. v1 report JSON is not compatible with v2.
 

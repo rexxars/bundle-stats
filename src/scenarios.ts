@@ -5,6 +5,8 @@ import {existsSync, readFileSync} from 'node:fs'
 import {extname, resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 
+import {parseSync} from 'rolldown/utils'
+
 import {matchesAny} from './glob.ts'
 import type {Diagnostic, ResolvedPackageConfig, Scenario} from './types.ts'
 
@@ -221,12 +223,17 @@ function assertEsmInput(input: string, packageType: string | null, label: string
   if (extension === '.cjs' || extension === '.cts') {
     throw new Error(`${label} resolves to CommonJS (${input}). bundle-stats v2 only supports ESM.`)
   }
-  if ((extension === '.js' || extension === '.jsx') && packageType !== 'module') {
-    throw new Error(
-      `${label} resolves to ${extension} in a package without "type": "module". ` +
-        'bundle-stats v2 only supports ESM.',
-    )
+  if ((extension !== '.js' && extension !== '.jsx') || packageType === 'module') return
+
+  if (packageType === null) {
+    const parsed = parseSync(input, readFileSync(input, 'utf8'), {sourceType: 'unambiguous'})
+    if (parsed.module.hasModuleSyntax) return
   }
+
+  throw new Error(
+    `${label} resolves to ${extension} in a package without "type": "module". ` +
+      'bundle-stats v2 only supports ESM.',
+  )
 }
 
 function withDiscoveryError(scenario: Scenario, message: string): DiscoveredScenario {
